@@ -1,0 +1,4 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://cdn.jsdelivr.net https://openrouter.ai https://plan.tensorpass.app ws://127.0.0.1:47760 ws://127.0.0.1:47761 ws://127.0.0.1:47762 ws://127.0.0.1:47763 ws://127.0.0.1:47764 ws://127.0.0.1:47765 ws://127.0.0.1:47766 ws://127.0.0.1:47767 ws://127.0.0.1:47768 ws://127.0.0.1:47769; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

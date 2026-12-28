@@ -1,0 +1,12 @@
+{
+  "name": "first-issue-finder",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "description": "Finds open, unclaimed GitHub issues that match your skills, and explains where to start.",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8788 --directory public",
+    "test": "node --test"
+  }
+}

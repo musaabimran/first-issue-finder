@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-aic-theme="auto">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>First Issue Finder</title>
+    <meta name="description" content="Find open GitHub issues that match your skills and that nobody has claimed, then ask where to start." />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='none' stroke='%231a7f4b' stroke-width='2'/><circle cx='8' cy='8' r='2' fill='%231a7f4b'/></svg>" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="app.js"></script>
+    <!-- data-site-key takes the public TensorPass key of the deployed domain. It turns on the free answers. -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+      data-site-key="" defer></script>
+  </head>
+  <body>
+    <header>
+      <h1>Find an issue nobody has claimed</h1>
+      <p>Enter your skills and a GitHub repository. You get open issues that suit you, checked for people already
+        working on them. Then ask the chat where to start.</p>
+      <form id="search">
+        <label>Your skills
+          <input name="skills" required autocomplete="off" placeholder="react, css, docs" />
+        </label>
+        <label>Repository
+          <input name="repo" required autocomplete="off" spellcheck="false" placeholder="owner/name" value="tensorpass/aiconnect" />
+        </label>
+        <button>Find issues</button>
+      </form>
+    </header>
+    <main>
+      <section aria-labelledby="results-title">
+        <h2 id="results-title">Issues</h2>
+        <p id="status" role="status">Your matches will appear here.</p>
+        <ol id="results"></ol>
+      </section>
+      <section aria-labelledby="chat-title">
+        <h2 id="chat-title">Where to start</h2>
+        <aiconnect-chat variant="inline" credit heading="Issue guide"
+          intro="Ask about any issue. I read the issue, the project's rules and its code before I answer."
+          placeholder="Where do I start with #123?"
+          suggestions='["Which issue should I pick, and why?", "What are the rules for contributing here?"]'
+          tool-labels='{"find_issues": "Ranking open issues", "read_issue": "Reading the issue", "find_files": "Looking for the files", "read_file": "Reading a file"}'
+          guards='{"scope": "choosing an open source issue and getting started on it", "allowedLinkHosts": ["github.com"]}'
+          system="You help a developer choose an open source issue and start on it. The page already holds their skills and repository, so call tools without asking for them. To recommend issues, call find_issues and suggest at most three whose availability is free. For one issue: call read_issue, then find_files with words from the issue, then read_file on the likeliest file, and on CONTRIBUTING.md when the project has one. You have six rounds of tool calls, so call several tools in one round when you can. Then answer with: what the problem is in plain words, whether anyone is on it, the files to open first, the first three steps, and any project rule that matters, such as how to claim it. Name only files a tool returned. If the issue is a feature nobody accepted, or somebody already works on it, say so first. If you are unsure of the cause, say it is a guess. Do not write the whole fix. Keep it short."></aiconnect-chat>
+      </section>
+    </main>
+    <footer>
+      Reads public GitHub data in your browser. No sign in to GitHub, and nothing is stored on a server of this site.
+      Chat by <a href="https://github.com/tensorpass/aiconnect">AI Connect</a>.
+      <a href="https://github.com/musaabimran/first-issue-finder">Source code</a>
+    </footer>
+  </body>
+</html>
