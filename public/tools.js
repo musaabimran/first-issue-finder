@@ -2,6 +2,7 @@
 // ranking as the list on the page, so the chat and the list agree.
 
 import { claimsOf, filePaths, openIssues, parseRepo, readFile, readIssue } from './github.js';
+import { pickIssues } from './pick.js';
 import { parseSkills, rankIssues } from './rank.js';
 
 const FILE_CHARS = 9000;
@@ -54,17 +55,17 @@ export function createTools(chosen) {
     async find_issues(repo, args) {
       const skills = parseSkills(args.skills?.length ? args.skills : chosen().skills);
       const { total, issues } = await openIssues(repo);
-      const top = rankIssues(issues, skills).slice(0, 6);
-      const checked = await Promise.all(top.map(async (issue) => ({
+      const { picked } = await pickIssues(rankIssues(issues, skills), (number) => claimsOf(repo, number), 6);
+      const best = picked.map(({ issue, availability }) => ({
         number: issue.number,
         title: issue.title,
         url: issue.url,
         labels: issue.labels,
         why: issue.reasons,
         summary: issue.body.slice(0, 300),
-        availability: await claimsOf(repo, issue.number).catch(() => ({ status: 'unsure', note: 'Could not check' })),
-      })));
-      return { repo, skills, unassignedOpenIssues: total, looked_at: issues.length, best: checked };
+        availability,
+      }));
+      return { repo, skills, unassignedOpenIssues: total, looked_at: issues.length, best };
     },
     async read_issue(repo, args) {
       const issue = await readIssue(repo, Number(args.number));

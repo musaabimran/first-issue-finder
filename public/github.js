@@ -79,7 +79,7 @@ export async function openIssues(repo) {
 
 const timeline = (repo, number) => json(`/repos/${repo}/issues/${number}/timeline?per_page=100`);
 
-export const claimsOf = async (repo, number) => readClaims(await timeline(repo, number));
+export const claimsOf = async (repo, number) => readClaims(await timeline(repo, number), repo);
 
 export async function readIssue(repo, number) {
   const [raw, events] = await Promise.all([json(`/repos/${repo}/issues/${number}`), timeline(repo, number)]);
@@ -87,7 +87,7 @@ export async function readIssue(repo, number) {
     ...toIssue(raw),
     state: raw.state,
     assignees: raw.assignees.map((person) => person.login),
-    availability: readClaims(events),
+    availability: readClaims(events, repo),
     latestComments: events.filter((event) => event.event === 'commented').slice(-6)
       .map((event) => ({ author: event.user?.login, body: (event.body ?? '').slice(0, 700) })),
   };

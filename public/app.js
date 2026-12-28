@@ -1,10 +1,10 @@
 // The page: runs the search, draws the list, and hands the chat its tools and a question for the best match.
 
 import { claimsOf, openIssues, parseRepo } from './github.js';
+import { pickIssues } from './pick.js';
 import { parseSkills, rankIssues } from './rank.js';
 import { createTools } from './tools.js';
 
-const SHOWN = 8;
 const form = document.querySelector('#search');
 const { skills: skillsField, repo: repoField } = form.elements;
 const button = form.querySelector('button');
@@ -63,24 +63,19 @@ async function search() {
       return;
     }
     const ranked = rankIssues(issues, skills);
-    const top = ranked.slice(0, SHOWN);
     say('Checking who is already working on the best matches…');
-    const checks = await Promise.all(top.map((issue) => claimsOf(repo, issue.number)
-      .catch(() => ({ status: 'unsure', note: 'Could not check for claims, look at the comments yourself' }))));
+    const { picked, checks, free } = await pickIssues(ranked, (number) => claimsOf(repo, number));
     if (mine !== run) {
       return;
     }
-    const order = { free: 0, unsure: 1, taken: 2 };
-    const pairs = top.map((issue, index) => [issue, checks[index]])
-      .sort((a, b) => order[a[1].status] - order[b[1].status]);
-    results.replaceChildren(...pairs.map(([issue, check]) => drawIssue(issue, check)));
+    results.replaceChildren(...picked.map(({ issue, availability }) => drawIssue(issue, availability)));
 
     const read = issues.length < total ? `the newest ${issues.length} of ${total}` : `${total}`;
     const matched = ranked.some((issue) => issue.matched.length);
-    say(`Ranked ${read} unassigned issues. ${matched ? 'Best matches first.' : 'None mentions your skills, so these are the easiest to approach.'}`);
-    const free = pairs.filter(([, check]) => check.status === 'free').slice(0, 2);
+    say(`Ranked ${read} unassigned issues. ${matched ? 'Best matches first.' : 'None mentions your skills, so these are the easiest to approach.'} Of the top ${checks}, ${free} look${free === 1 ? 's' : ''} free.`);
+    const starts = picked.filter(({ availability }) => availability.status === 'free').slice(0, 2);
     chat.setAttribute('suggestions', JSON.stringify([
-      ...free.map(([issue]) => `Where do I start with #${issue.number}?`),
+      ...starts.map(({ issue }) => `Where do I start with #${issue.number}?`),
       'Which issue should I pick, and why?',
     ]));
   } catch (error) {

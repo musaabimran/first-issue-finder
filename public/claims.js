@@ -13,12 +13,15 @@ const RELEASE = /^\s*\/(unclaim|unassign)\b|\b(no longer|not) (working on|able t
 const STALE_DAYS = 30;
 const PAGE = 100;
 
-export function readClaims(events, now = Date.now()) {
+// A pull request of another repository, such as a fork or a project that hit the same bug, does not take the issue.
+export function readClaims(events, repo, now = Date.now()) {
+  const pullsOfRepo = `https://github.com/${repo}/pull/`.toLowerCase();
   const claims = new Map();
   const pulls = new Map();
   for (const event of events) {
     const source = event.source?.issue;
-    if (event.event === 'cross-referenced' && source?.pull_request && source.state === 'open') {
+    if (event.event === 'cross-referenced' && source?.pull_request && source.state === 'open'
+      && source.html_url.toLowerCase().startsWith(pullsOfRepo)) {
       pulls.set(source.html_url, { number: source.number, url: source.html_url });
     }
     if (event.event !== 'commented' || event.user?.type === 'Bot') {

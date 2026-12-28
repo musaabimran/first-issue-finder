@@ -10,7 +10,7 @@ The chat runs on [AI Connect](https://github.com/tensorpass/aiconnect), so it an
 
 1. **Search.** The browser asks GitHub for the newest open issues (200 at most) with no assignee and no linked pull request.
 2. **Rank.** `rank.js` scores each one by your skills, its labels and its description, and shows the reasons. No AI is involved, so the list works for everyone.
-3. **Check.** `claims.js` reads the timeline of the best matches for recent claims such as `/claim` or "I'd like to work on this", and for open pull requests that mention the issue.
+3. **Check.** `claims.js` reads the timeline of the best matches, going further down the list until five look free or 24 are checked, for recent claims such as `/claim` or "I'd like to work on this", and for open pull requests that mention the issue.
 4. **Explain.** The chat has four read only tools: `find_issues`, `read_issue`, `find_files` and `read_file`. The model reads the issue, the project's rules and the code before it names the files to open first.
 
 There is no server. The tools run in the page through the `tools` property of `<aiconnect-chat>`.
@@ -36,7 +36,7 @@ npx @tensorpass/aiconnect site-key your-project.pages.dev
 
 ## Limits
 
-- GitHub allows a visitor without a token 10 searches a minute and 60 other reads an hour. One search uses about 10 reads in total, and answers are kept for 10 minutes.
+- GitHub allows a visitor without a token 10 searches a minute and 60 other reads an hour. One search uses about 10 to 26 of them, and answers are kept for 10 minutes.
 - Claims are found by matching common English phrases, so an unusual one can be missed. Read the comments before you start.
 - Only the first 100 events of an issue are read. Longer threads are marked as unsure, unless a claim was found.
 - Public repositories only.
